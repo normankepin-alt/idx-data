@@ -34,9 +34,9 @@ def daftar_kode():
 
 def ambil(sym, sesi):
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{requests.utils.quote(sym)}"
-    for coba in range(4):
+    for coba in range(3):
         try:
-            r = sesi.get(url, params={"range": "1y", "interval": "1d"}, headers=UA, timeout=20)
+            r = sesi.get(url, params={"range": "1y", "interval": "1d"}, headers=UA, timeout=15)
             if r.status_code == 404:
                 return None
             if r.status_code == 429:
@@ -59,11 +59,19 @@ def tgl(ts):
     return datetime.fromtimestamp(ts, WIB).strftime("%Y-%m-%d")
 
 
+def uji(sesi):
+    url = "https://query1.finance.yahoo.com/v8/finance/chart/%5EJKSE"
+    r = sesi.get(url, params={"range": "5d", "interval": "1d"}, headers=UA, timeout=20)
+    print("Uji Yahoo:", r.status_code, r.headers.get("content-type"), r.text[:200].replace("\n", " "), flush=True)
+
+
 def main():
     kode = daftar_kode()
     simbol = INDEKS + [(k, k + ".JK") for k in kode]
     data, gagal = {}, []
     sesi = requests.Session()
+    uji(sesi)
+    selesai = 0
     with ThreadPoolExecutor(max_workers=8) as ex:
         fut = {ex.submit(ambil, s, sesi): k for k, s in simbol}
         for f in as_completed(fut):
@@ -73,6 +81,9 @@ def main():
                 data[k] = d
             else:
                 gagal.append(k)
+            selesai += 1
+            if selesai % 100 == 0:
+                print(f"{selesai}/{len(simbol)} selesai, {len(gagal)} gagal", flush=True)
 
     if "IHSG" not in data:
         print("IHSG gagal diambil; berhenti tanpa menulis file.", file=sys.stderr)
