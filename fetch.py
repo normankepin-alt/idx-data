@@ -21,7 +21,7 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).parent
-OUT = ROOT / "out"
+OUT = ROOT / "data"
 WIB = timezone(timedelta(hours=7))
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
 INDEKS = [("IHSG", "^JKSE"), ("LQ45", "^JKLQ45")]

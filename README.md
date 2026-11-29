@@ -1,12 +1,15 @@
 # idx-data
 
-Data harga harian semua saham Bursa Efek Indonesia untuk Dashboard Saham Indonesia.
+Data harga harian saham Bursa Efek Indonesia untuk Dashboard Saham Indonesia.
 
-- `fetch.py` mengambil harga dari Yahoo Finance (tertunda sekitar 15 menit) dan menulis tiga CSV.
-- `.github/workflows/update.yml` menjalankannya tiap jam selama jam bursa (09.37–15.37 WIB) dan sekali setelah penutupan (16.21 WIB), Senin–Jumat.
-- Hasilnya disimpan di cabang `data`, yang ditimpa setiap kali sehingga riwayat repo tidak membengkak.
-- `data/idx_emiten_lengkap.csv` berisi daftar emiten, sektor, LQ45 dan IDX SMC Liquid. Perbarui file ini saat ada IPO, delisting, atau evaluasi indeks.
+**Dijalankan dari komputer Anda sendiri** (gratis). Server GitHub diblokir oleh Yahoo,
+jadi `fetch.py` dijalankan di komputer Anda lewat `run.bat` + Task Scheduler.
+Lihat **SETUP.md** untuk panduan pemasangan.
 
-Jalankan manual: tab **Actions** → **Perbarui data IDX** → **Run workflow**.
+- `fetch.py` mengambil harga ~900 saham + IHSG + LQ45 dari Yahoo Finance dan menulis
+  tiga CSV ke folder `data/`.
+- `run.bat` menjalankan `fetch.py` lalu mengirim hasilnya ke GitHub.
+- `data/idx_emiten_lengkap.csv` berisi daftar emiten, sektor, LQ45 dan IDX SMC Liquid.
+- Dashboard disinkronkan dari folder `data/` oleh tugas terjadwal Claude.
 
-Bukan saran investasi.
+Data intraday dari Yahoo tertunda ~15 menit. Bukan saran investasi.
