@@ -59,6 +59,61 @@ def tgl(ts):
     return datetime.fromtimestamp(ts, WIB).strftime("%Y-%m-%d")
 
 
+def refresh_tradingview(M, axis, urut):
+    """Timpa baris hari terakhir dengan snapshot TradingView (delay ~10 menit).
+    Hanya untuk saham (indeks tetap dari Yahoo). Aman: kalau gagal, lewati saja.
+    """
+    try:
+        from tradingview_screener import Query
+    except Exception:
+        print("tradingview-screener belum terpasang; lewati penyegaran intraday.", file=sys.stderr)
+        return 0
+    try:
+        _, df = (
+            Query()
+            .select("name", "open", "high", "low", "close", "volume")
+            .set_markets("indonesia")
+            .limit(5000)
+            .get_scanner_data()
+        )
+    except Exception as e:
+        print(f"TradingView gagal ({e}); pakai data Yahoo saja.", file=sys.stderr)
+        return 0
+
+    def angka(v):
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            return None
+        return v if (v == v and v > 0) else None  # tolak NaN dan non-positif
+
+    snap = {}
+    for _, row in df.iterrows():
+        code = str(row.get("name") or "").strip().upper()
+        if code:
+            snap[code] = row
+
+    last = len(axis) - 1
+    n = 0
+    for k in urut:
+        if k in ("IHSG", "LQ45"):
+            continue
+        row = snap.get(k)
+        if row is None:
+            continue
+        c = angka(row.get("close"))
+        if c is None:
+            continue
+        M[k]["c"][last] = c
+        for f, src in (("o", "open"), ("h", "high"), ("l", "low"), ("v", "volume")):
+            val = angka(row.get(src))
+            if val is not None:
+                M[k][f][last] = val
+        n += 1
+    print(f"TradingView menyegarkan {n} saham untuk {axis[last]}.", flush=True)
+    return n
+
+
 def uji(sesi):
     url = "https://query1.finance.yahoo.com/v8/finance/chart/%5EJKSE"
     r = sesi.get(url, params={"range": "5d", "interval": "1d"}, headers=UA, timeout=20)
@@ -108,6 +163,8 @@ def main():
                 arr = d[f]
                 kol[f][p] = arr[i] if i < len(arr) else None
         M[k] = kol
+
+    refresh_tradingview(M, axis, urut)
 
     def fmt(k, v):
         if v is None:

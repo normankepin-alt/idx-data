@@ -33,9 +33,12 @@ Semua langkah di bawah gratis. Lakukan sekali untuk menyiapkan, setelah itu berj
 
 Di dalam folder `idx-data`:
 ```
-pip install requests
+pip install requests tradingview-screener
 run.bat
 ```
+`tradingview-screener` dipakai untuk menyegarkan harga hari berjalan (delay ~10 menit).
+Kalau pustaka ini tidak terpasang atau TradingView sedang gagal, skrip tetap jalan
+memakai data Yahoo (delay ~15 menit), jadi tidak akan rusak.
 Kalau berhasil, akan muncul data baru di folder `data\` dan terkirim ke GitHub.
 Pengambilan pertama memakan beberapa menit karena menarik ~900 saham.
 
